@@ -131,6 +131,10 @@ public class Player {
         }
     }
 
+    public BombType getSelectedBomb() {
+        return selectedBomb;
+    }
+
     public Bomb placeBomb(GameMap map) {
         if (!canPlaceBomb(map)) {
             return null;

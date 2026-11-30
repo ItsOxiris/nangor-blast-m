@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class Explosion {
     private static final double DURATION = 0.5;
 
@@ -8,6 +10,8 @@ public class Explosion {
     private boolean active;
     private boolean destroyReinforced;
     private int bossDamage;
+    private List<Position> blastArea;
+    private boolean damageApplied;
 
     public Explosion(Position position, int blastRange, Player owner, boolean destroyReinforced, int bossDamage) {
         this.position = position;
@@ -17,6 +21,8 @@ public class Explosion {
         this.bossDamage = bossDamage;
         this.duration = DURATION;
         this.active = true;
+        this.blastArea = null;
+        this.damageApplied = false;
     }
 
     public Player getOwner() {
@@ -47,4 +53,51 @@ public class Explosion {
         return destroyReinforced;
     }
 
+    public void update(double deltaTime) {
+        if (!active) {
+        return;
+        }
+        duration -= deltaTime;
+        if (duration <= 0) {
+            duration = 0;
+            active = false;
+        }
+    }
+
+    public List<Position> getBlastArea(GameMap map) {
+        if (blastArea == null) {
+            blastArea = map.getBlastArea(position, blastRange, destroyReinforced);
+        }
+        return blastArea;
+    }
+
+    public int applyDamage(GameMap map, Player player, List<Enemy> enemies, List<Bomb> bombs) {
+        if (damageApplied) {
+            return 0;
+        }
+        int score = 0;
+        if (player.getPosition() == getBlastArea(map)) {
+            player.takeDamage();
+        }
+        for (Enemy e : enemies) {
+            if (e.getPosition() == getBlastArea(map)) {
+                if (e.getClass() == BossEnemy) {
+                    e.takeDamage(bossDamage);
+                }
+                else if (e.getClass() = Enemy){
+                    e.takeDamage(1);
+                }
+                else {
+                    score ++;
+                }
+            }
+        }
+
+        for (Bomb b : bombs) {
+            if (b.getPosition() == getBlastArea(map)) {
+                b.explode();
+            }
+        }
+        return score;
+    }
 }
