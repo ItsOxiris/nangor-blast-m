@@ -51,6 +51,10 @@ public class Player {
         return activeBombs;
     }
 
+    public void releaseActiveBombs() {
+        activeBombs -= 1;
+    }
+
     public int getBlastRange() {
         return blastRange;
     }
