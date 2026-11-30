@@ -5,13 +5,6 @@ import java.util.Set;
 
 import nangorblast.common.Position;
 
-/**
- * Laser Trap ('L'). Selalu bisa diinjak, tetapi memberi damage ke player selama ACTIVE.
- * Tidak menghalangi Explosion.
- *
- * <p>"Player hanya menerima satu damage dari setiap Laser Trap dalam satu periode aktif":
- * setiap target yang sudah kena dicatat dan catatan dikosongkan setiap kali laser menyala lagi.
- */
 public class LaserTrapTile extends Tile {
     public static final char SYMBOL_ACTIVE = 'L';
     public static final char SYMBOL_WARNING = '!';
@@ -32,7 +25,7 @@ public class LaserTrapTile extends Tile {
         return state == LaserState.ACTIVE;
     }
 
-    /** Nyalakan laser dan mulai periode aktif baru. */
+    /** Nyalain laser, mulai periode aktif baru */
     public synchronized void activate() {
         if (state != LaserState.ACTIVE) {
             state = LaserState.ACTIVE;
@@ -44,17 +37,13 @@ public class LaserTrapTile extends Tile {
         state = LaserState.INACTIVE;
     }
 
-    /** Tampilkan peringatan sebelum laser menyala kembali. */
     public synchronized void warn() {
         if (state == LaserState.INACTIVE) {
             state = LaserState.WARNING;
         }
     }
 
-    /**
-     * Cek apakah {@code target} (mis. objek Player) yang berdiri di tile ini harus menerima damage.
-     * Mengembalikan true paling banyak sekali per target per periode aktif.
-     */
+    /** true maksimal sekali per target tiap periode aktif */
     public synchronized boolean tryHit(Object target) {
         return state == LaserState.ACTIVE && hitThisPeriod.add(target);
     }

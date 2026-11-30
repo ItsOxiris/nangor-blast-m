@@ -5,11 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 
-/**
- * Wadah 2D generik dengan ukuran tetap, diakses lewat {@link Position}.
- *
- * @param <T> tipe isi setiap sel (mis. Tile)
- */
 public class Grid<T> {
     private final int rows;
     private final int cols;
@@ -47,7 +42,6 @@ public class Grid<T> {
         cells[pos.row()][pos.col()] = Objects.requireNonNull(value);
     }
 
-    /** Iterasi baris demi baris, kiri ke kanan. */
     public void forEach(BiConsumer<Position, T> action) {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
@@ -57,7 +51,6 @@ public class Grid<T> {
         }
     }
 
-    /** Ambil semua isi yang merupakan instance dari {@code type}. */
     public <S extends T> List<S> findAll(Class<S> type) {
         List<S> result = new ArrayList<>();
         forEach((pos, value) -> {

@@ -2,7 +2,6 @@ package nangorblast.map.tile;
 
 import nangorblast.common.Position;
 
-/** Switch ('S'). Efeknya dijalankan oleh EnvironmentMechanism ketika player memasuki tile ini. */
 public class SwitchTile extends Tile {
     public static final char SYMBOL = 'S';
 

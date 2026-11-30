@@ -1,4 +1,4 @@
-; MAP TYPE E: Black Fortress (F07.3.5) - 14 x 10
+; Map E: Black Fortress, 14 x 10
 ; Legenda: # Indestructible, D Destructible, R Reinforced, . kosong, P Player, E Enemy,
 ;          B Boss, X Exit, S Switch, G Gate, L Laser Trap
 ##############

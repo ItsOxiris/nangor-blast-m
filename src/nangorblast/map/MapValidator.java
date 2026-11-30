@@ -15,7 +15,6 @@ import nangorblast.map.tile.ExitTile;
 import nangorblast.map.tile.GateTile;
 import nangorblast.map.tile.SwitchTile;
 
-/** Validasi MapData sesuai F00.3 dan F07.1. Kalau gagal, game tidak boleh dimulai. */
 public class MapValidator {
     public static final int ENEMY_SPAWN_COUNT = 5;
     private static final String VALID_SYMBOLS = ".#DRPEBXSGgL";
@@ -95,9 +94,8 @@ public class MapValidator {
     }
 
     /**
-     * Apakah target bisa dicapai dari spawn Player. Destructible dan Reinforced Block dianggap
-     * bisa dilewati (bisa dihancurkan, Pumped Bomb ada sejak awal), Indestructible tidak.
-     * Gate awalnya CLOSED, jadi baru boleh dilewati kalau Switch bisa dicapai lebih dulu.
+     * D sama R dianggap bisa dilewatin karena bisa dihancurin.
+     * Gate baru bisa dilewatin kalau Switch-nya kecapai duluan
      */
     private boolean isReachable(MapData data, Position target) {
         Set<Position> withoutGates = reachableFrom(data, false);
@@ -138,7 +136,7 @@ public class MapValidator {
         if (symbol == GateTile.SYMBOL_CLOSED || symbol == GateTile.SYMBOL_OPEN) {
             return gatesOpen;
         }
-        // Laser Trap tetap bisa dilewati, cuma mengurangi nyawa.
+        // laser tetep bisa dilewatin, cuma ngurangin nyawa
         return true;
     }
 }

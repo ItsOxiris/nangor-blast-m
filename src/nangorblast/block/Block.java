@@ -4,12 +4,6 @@ import java.util.Objects;
 
 import nangorblast.common.Position;
 
-/**
- * F04 - Block. Objek map yang menghalangi pergerakan dan penyebaran Explosion.
- *
- * <p>Block tidak pernah dihapus dari koleksi map. Block yang hancur cukup ditandai
- * {@code active = false} sehingga Restart (F00.4) tinggal memanggil {@link #restore()}.
- */
 public abstract class Block {
     private final Position position;
     private volatile boolean active = true;
@@ -26,32 +20,22 @@ public abstract class Block {
         return active;
     }
 
-    /** Selama masih ada di map, semua jenis block menghalangi player dan enemy. */
+    /** Selama masih ada di map, semua block ngehalangin player dan enemy */
     public boolean blocksMovement() {
         return active;
     }
 
-    /** Selama masih ada di map, semua jenis block menghentikan penyebaran Explosion. */
     public boolean stopsExplosion() {
         return active;
     }
 
-    /**
-     * Apakah block ini bisa dihancurkan oleh sebuah Explosion.
-     *
-     * @param canDestroyReinforced true jika Explosion berasal dari Pumped Bomb
-     */
     public abstract boolean canBeDestroyedBy(boolean canDestroyReinforced);
 
-    /** Simbol legenda F07.2 untuk tampilan CLI. */
     public abstract char getSymbol();
 
     /**
-     * Dipanggil ketika block berada di jalur Explosion.
-     * Synchronized supaya dua Explosion yang mengenai block yang sama secara bersamaan
-     * hanya menghancurkannya sekali (dan hanya sekali memicu drop Power-Up).
-     *
-     * @return true jika block hancur karena Explosion ini
+     * synchronized biar kalau 2 explosion kena block yang sama barengan, block-nya cuma hancur sekali.
+     * Balikin true kalau block-nya hancur gara-gara explosion ini
      */
     public final synchronized boolean hitByExplosion(boolean canDestroyReinforced) {
         if (!active || !canBeDestroyedBy(canDestroyReinforced)) {
@@ -61,7 +45,7 @@ public abstract class Block {
         return true;
     }
 
-    /** Kembalikan block ke kondisi awal (untuk Restart). */
+    /** Balikin block ke kondisi awal (untuk Restart) */
     public synchronized void restore() {
         active = true;
     }

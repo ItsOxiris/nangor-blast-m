@@ -8,7 +8,6 @@ import nangorblast.map.tile.LaserTrapTile;
 import nangorblast.map.tile.SwitchTile;
 import nangorblast.map.tile.Tile;
 
-/** Tipe map F07.3. Kelompok M mengimplementasikan BLACK_FORTRESS (tipe E). */
 public enum MapType {
     BLACK_FORTRESS("Black Fortress") {
         @Override
@@ -30,6 +29,5 @@ public enum MapType {
         return displayName;
     }
 
-    /** Factory method: setiap tipe map membuat mekanisme lingkungannya sendiri. */
     abstract EnvironmentMechanism createMechanism(Grid<Tile> tiles);
 }

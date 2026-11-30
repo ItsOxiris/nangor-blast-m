@@ -2,10 +2,7 @@ package nangorblast.map.tile;
 
 import nangorblast.common.Position;
 
-/**
- * Pintu keluar ('X'). Selalu bisa diinjak. Syarat WIN (semua enemy dan boss kalah)
- * dicek oleh Game Flow (F09.4), bukan oleh tile ini.
- */
+/** Syarat WIN dicek di Game Flow, bukan di sini */
 public class ExitTile extends Tile {
     public static final char SYMBOL = 'X';
 

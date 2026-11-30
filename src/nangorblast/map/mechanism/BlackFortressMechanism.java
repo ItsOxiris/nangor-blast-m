@@ -11,17 +11,6 @@ import nangorblast.map.tile.GateTile;
 import nangorblast.map.tile.LaserTrapTile;
 import nangorblast.map.tile.SwitchTile;
 
-/**
- * F07.3.5 - Black Fortress: Switch, Gate, dan Laser Trap.
- *
- * <ul>
- *   <li>Awal: semua Gate CLOSED, semua Laser Trap ACTIVE.</li>
- *   <li>Player masuk Switch: semua Gate OPEN dan semua Laser nonaktif selama 6 detik.</li>
- *   <li>Detik ke-5: Laser menampilkan peringatan selama 1 detik.</li>
- *   <li>Detik ke-6: Laser aktif kembali, Gate mulai menutup (ditunda jika masih ditempati).</li>
- *   <li>Masuk Switch lagi selama mekanisme berjalan: hitungan 6 detik diulang dari awal.</li>
- * </ul>
- */
 public final class BlackFortressMechanism implements EnvironmentMechanism {
     public static final double SWITCH_DURATION = 6.0;
     public static final double WARNING_TIME = 1.0;
@@ -30,7 +19,7 @@ public final class BlackFortressMechanism implements EnvironmentMechanism {
     private final List<LaserTrapTile> lasers;
     private final Set<Position> switchPositions;
 
-    /** Sisa waktu efek Switch, 0 jika tidak sedang berjalan. Dijaga oleh lock objek ini. */
+    /** Sisa waktu efek Switch, 0 kalau lagi nggak aktif */
     private double remaining = 0;
 
     public BlackFortressMechanism(List<GateTile> gates, List<LaserTrapTile> lasers, List<SwitchTile> switches) {
@@ -64,7 +53,7 @@ public final class BlackFortressMechanism implements EnvironmentMechanism {
                 lasers.forEach(LaserTrapTile::warn);
             }
         }
-        // Gate yang tertunda menutup dicek setiap update sampai tile-nya kosong.
+        // gate yang ketunda nutup dicek terus sampai tile-nya kosong
         gates.forEach(gate -> gate.tryClose(occupied));
     }
 

@@ -6,26 +6,15 @@ import java.util.Objects;
 
 import nangorblast.common.Position;
 
-/**
- * Data mentah map hasil baca file: layout 10 baris x 14 karakter plus posisi spawn dan exit.
- * Belum tentu valid, jadi cek dulu pakai {@link MapValidator} sebelum dibuat {@link GameMap}.
- *
- * <p>Karena immutable, objek ini bisa disimpan sebagai template map untuk restart (F00.4).
- *
- * @param playerSpawn  posisi 'P' pertama, null kalau tidak ada
- * @param bossSpawn    posisi 'B' pertama, null kalau tidak ada
- * @param exitPosition posisi 'X' pertama, null kalau tidak ada
- */
+/** Data mentah dari file map, belum tentu valid (spawn bisa null). Cek dulu pake MapValidator */
 public record MapData(MapType type, List<String> layout, Position playerSpawn, List<Position> enemySpawns,
         Position bossSpawn, Position exitPosition) {
-
     public MapData {
         Objects.requireNonNull(type, "type");
         layout = List.copyOf(layout);
         enemySpawns = List.copyOf(enemySpawns);
     }
 
-    /** Bikin MapData dari layout, posisi P/E/B/X dicari otomatis. */
     public static MapData fromLayout(MapType type, List<String> layout) {
         Position player = null;
         Position boss = null;
@@ -57,7 +46,6 @@ public record MapData(MapType type, List<String> layout, Position playerSpawn, L
                 && pos.col() >= 0 && pos.col() < layout.get(pos.row()).length();
     }
 
-    /** Karakter layout di posisi tersebut. */
     public char getSymbol(Position pos) {
         if (!isInside(pos)) {
             throw new IllegalArgumentException("Posisi di luar layout: " + pos);
@@ -65,7 +53,6 @@ public record MapData(MapType type, List<String> layout, Position playerSpawn, L
         return layout.get(pos.row()).charAt(pos.col());
     }
 
-    /** Jumlah kemunculan simbol di seluruh layout. */
     public int count(char symbol) {
         int total = 0;
         for (String row : layout) {

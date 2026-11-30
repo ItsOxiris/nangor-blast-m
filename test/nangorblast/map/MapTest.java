@@ -1,9 +1,11 @@
 package nangorblast.map;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import nangorblast.block.Block;
 import nangorblast.block.DestructibleBlock;
@@ -17,8 +19,8 @@ import nangorblast.map.tile.LaserState;
 import nangorblast.map.tile.LaserTrapTile;
 
 /**
- * Tes F04 + F07 tanpa library. Jalankan dari root repo:
- * javac -d bin-test src/**.java test/**.java, lalu java -cp bin-test nangorblast.map.MapTest
+ * Test F04 + F07 tanpa library. Jalanin dari root repo:
+ * javac -d bin-test $(find src test -name "*.java") && java -cp bin-test nangorblast.map.MapTest
  */
 public class MapTest {
     private static int passed = 0;
@@ -45,8 +47,6 @@ public class MapTest {
             System.exit(1);
         }
     }
-
-    // ------------------------------------------------------------------ tests
 
     static void loadsBlackFortress() throws Exception {
         GameMap map = load();
@@ -76,7 +76,7 @@ public class MapTest {
 
     static void explosionStopsAtBlocks() throws Exception {
         GameMap map = load();
-        // Bomb di (2,3), range 3. Kanan: (2,4) lalu D di (2,5) hancur, tile D tidak ikut area.
+        // bomb di (2,3) range 3. ke kanan kena (2,4), terus D di (2,5) hancur tapi tile-nya nggak ikut
         List<Position> area = map.getBlastArea(p(2, 3), 3, false);
         check(area.get(0).equals(p(2, 3)), "center first");
         check(area.contains(p(2, 4)), "right 1");
@@ -87,7 +87,7 @@ public class MapTest {
         check(!area.contains(p(1, 3)), "wall tile excluded");
         check(area.contains(p(2, 2)), "left 1");
         check(!area.contains(p(2, 1)), "left wall excluded");
-        // Laser tidak menghalangi: dari (2,7) ke kanan lewat L di (2,9).
+        // laser nggak ngehalangin: dari (2,7) ke kanan lewat L di (2,9)
         List<Position> through = map.getBlastArea(p(2, 7), 3, false);
         check(through.contains(p(2, 9)) && through.contains(p(2, 10)), "laser passes explosion");
     }
@@ -106,7 +106,7 @@ public class MapTest {
 
     static void gateAndExplosion() throws Exception {
         GameMap map = load();
-        // Gate (4,8). Bomb di (4,6), range 4 ke kanan.
+        // gate di (4,8), bomb di (4,6) range 4 ke kanan
         List<Position> closed = map.getBlastArea(p(4, 6), 4, false);
         check(closed.contains(p(4, 7)) && !closed.contains(p(4, 8)) && !closed.contains(p(4, 9)), "closed gate stops");
         map.onPlayerEnter(p(4, 5)); // switch
@@ -190,7 +190,7 @@ public class MapTest {
         List<String> shortRow = baseLines();
         shortRow.set(3, "#.E.S..G..L.#");
         expectInvalid(shortRow, "14 karakter");
-        // Kurung exit dengan tembok -> tidak bisa dicapai.
+        // exit dikurung tembok, jadi nggak bisa dicapai
         List<String> boxed = withReplacement(p(2, 12), '#');
         boxed = replace(boxed, p(3, 13), '#');
         expectInvalid(boxed, "pintu keluar");
@@ -217,7 +217,7 @@ public class MapTest {
     static void concurrentDestroyOnce() throws Exception {
         for (int round = 0; round < 50; round++) {
             GameMap map = load();
-            java.util.concurrent.atomic.AtomicInteger destroyed = new java.util.concurrent.atomic.AtomicInteger();
+            AtomicInteger destroyed = new AtomicInteger();
             map.addBlockDestroyedListener(b -> {
                 if (b.getPosition().equals(p(2, 5))) {
                     destroyed.incrementAndGet();
@@ -233,9 +233,7 @@ public class MapTest {
         }
     }
 
-    // ------------------------------------------------------------------ helpers
-
-    /** Alur sama seperti GameInitializer: load -> validate -> new GameMap. */
+    /** Alurnya sama kayak GameInitializer: load, validate, terus new GameMap */
     static GameMap load() throws InvalidMapException {
         MapData data = new MapLoader().load(MapLoader.DEFAULT_MAP);
         new MapValidator().validate(data);
@@ -249,7 +247,7 @@ public class MapTest {
     }
 
     static List<String> baseLines() throws Exception {
-        return new ArrayList<>(java.nio.file.Files.readAllLines(Path.of(MapLoader.DEFAULT_MAP)).stream()
+        return new ArrayList<>(Files.readAllLines(Path.of(MapLoader.DEFAULT_MAP)).stream()
                 .filter(l -> !l.isBlank() && !l.startsWith(";")).toList());
     }
 
@@ -270,7 +268,8 @@ public class MapTest {
             build(lines);
             check(false, "expected InvalidMapException containing '" + messagePart + "'");
         } catch (InvalidMapException e) {
-            check(e.getMessage().contains(messagePart), "message '" + e.getMessage() + "' contains '" + messagePart + "'");
+            check(e.getMessage().contains(messagePart),
+                    "message '" + e.getMessage() + "' contains '" + messagePart + "'");
         }
     }
 
@@ -282,7 +281,7 @@ public class MapTest {
         map.update(seconds, pos -> false);
     }
 
-    /** Posisi gaya spesifikasi (baris, kolom mulai dari 1) ke Position (mulai dari 0). */
+    /** Ubah posisi gaya spesifikasi (mulai dari 1) ke Position (mulai dari 0) */
     static Position p(int row1, int col1) {
         return new Position(row1 - 1, col1 - 1);
     }

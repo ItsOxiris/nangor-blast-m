@@ -9,18 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Membaca file map teks (legenda F07.2) menjadi {@link MapData}.
- * Baris kosong dan baris yang diawali ';' diabaikan (untuk komentar).
- *
- * <p>Loader cuma membaca; pengecekan isi map dilakukan {@link MapValidator}.
- */
+/** Baris kosong sama baris yang diawalin ';' di-skip */
 public class MapLoader {
     public static final String DEFAULT_MAP = "config/maps/black_fortress.txt";
 
     private final MapType type;
 
-    /** Loader untuk tipe map kelompok M (Black Fortress). */
+    /** Default-nya Black Fortress */
     public MapLoader() {
         this(MapType.BLACK_FORTRESS);
     }
@@ -39,7 +34,6 @@ public class MapLoader {
         return parse(lines);
     }
 
-    /** Ubah isi file (per baris) menjadi MapData. Dipisah dari {@link #load} supaya gampang dites. */
     public MapData parse(List<String> rawLines) {
         List<String> layout = new ArrayList<>();
         for (String line : rawLines) {
@@ -51,7 +45,7 @@ public class MapLoader {
         return MapData.fromLayout(type, layout);
     }
 
-    /** null kalau baris kosong atau komentar. */
+    /** null kalau baris kosong atau komentar */
     private String parseLine(String line) {
         String trimmed = line.strip();
         return trimmed.isEmpty() || trimmed.startsWith(";") ? null : trimmed;

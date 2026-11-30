@@ -1,6 +1,5 @@
 package nangorblast.common;
 
-/** Empat arah gerak pada grid. */
 public enum Direction {
     UP(-1, 0),
     DOWN(1, 0),
