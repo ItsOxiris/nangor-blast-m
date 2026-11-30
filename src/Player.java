@@ -37,6 +37,12 @@ public class Player {
         return lives;
     }
 
+    public void addLife() {
+        if (lives < 5) {
+            lives ++;
+        }
+    }
+
     public int getBombCapacity() {
         return bombCapacity;
     }
@@ -81,6 +87,10 @@ public class Player {
 
     public boolean hasRemote() {
         return remoteUnlocked;
+    }
+
+    public void takeRemote() {
+        remoteUnlocked = true;
     }
 
 }
