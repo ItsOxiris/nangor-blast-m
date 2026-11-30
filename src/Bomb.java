@@ -23,12 +23,14 @@ public abstract class Bomb {
         return 1;
     }
 
-    public void explode() {
-        if (!active) {
-            return;
-        }
-        owner.releaseActiveBombs();
-        active = false;
+    public Explosion explode() {
+    if (!active) {
+        return null;
+    }
+    owner.releaseActiveBombs();
+    active = false;
+
+    return new Explosion(getPosition(), calculateRange(), getOwner(), canDestroyReinforced(), getBossDamage());
     }
 
     public Position getPosition() {
