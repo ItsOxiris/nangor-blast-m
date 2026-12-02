@@ -1,10 +1,11 @@
 .PHONY: build run clean
 
 build:
-	javac -d bin $(shell find src -name "*.java")
+	./gradlew classes
 
-run: build
-	java -cp bin NangorBlast
+run:
+	./gradlew run
 
 clean:
-	rm -rf bin
+	./gradlew clean
+	rm -rf bin bin-test
