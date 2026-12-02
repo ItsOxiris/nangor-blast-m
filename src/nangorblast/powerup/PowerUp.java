@@ -4,9 +4,9 @@ import nangorblast.common.Position;
 import nangorblast.player.Player;
 
 public abstract class PowerUp {
-    private PowerUpType type;
-    private boolean active;
-    private Position position;
+    private final PowerUpType type;
+    private volatile boolean active;
+    private final Position position;
 
     public PowerUp(PowerUpType type, Position position) {
         this.type = type;

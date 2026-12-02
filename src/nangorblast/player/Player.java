@@ -18,17 +18,17 @@ public class Player {
     private static final double MAX_SPEED = 2.0;
     private static final double RESPAWN_INVULNERABLE_TIME = 1.5;
 
-    private Position position;
-    private Direction direction;
-    private int lives;
-    private int bombCapacity;
-    private int activeBombs;
-    private BombType selectedBomb;
-    private int blastRange;
-    private double speed;
-    private boolean invulnerable;
-    private boolean remoteUnlocked;
-    private Position spawnPosition;
+    private volatile Position position;
+    private volatile Direction direction;
+    private volatile int lives;
+    private volatile int bombCapacity;
+    private volatile int activeBombs;
+    private volatile BombType selectedBomb;
+    private volatile int blastRange;
+    private volatile double speed;
+    private volatile boolean invulnerable;
+    private volatile boolean remoteUnlocked;
+    private final Position spawnPosition;
     private double invulnerableTimer;
 
     public Player(Position startPosition) {
@@ -183,29 +183,58 @@ public class Player {
         powerUp.take();
     }
 
-    public void takeDamage() {
-        if (invulnerable) {
+    public synchronized void takeDamage() {
+        if (invulnerable || lives <= 0) {
             return;
         }
-        lives --;
+        lives--;
         if (lives > 0) {
             respawn();
         }
     }
 
-    public void respawn() {
+    public synchronized void respawn() {
         this.position = spawnPosition;
         this.invulnerable = true;
         this.invulnerableTimer = RESPAWN_INVULNERABLE_TIME;
     }
 
-    public void update(double deltaTime) {
+    // F01.2.4.3: relocate to nearest walkable unoccupied tile when spawnPosition is blocked.
+    public synchronized void relocateIfSpawnBlocked(GameMap map, java.util.function.Predicate<Position> occupied) {
+        if (!position.equals(spawnPosition) || (map.isWalkable(spawnPosition) && !occupied.test(spawnPosition))) {
+            return;
+        }
+        java.util.Set<Position> visited = new java.util.HashSet<>();
+        java.util.Queue<Position> queue = new java.util.ArrayDeque<>();
+        queue.add(spawnPosition);
+        visited.add(spawnPosition);
+        while (!queue.isEmpty()) {
+            Position cur = queue.poll();
+            for (Direction dir : Direction.values()) {
+                Position next = cur.move(dir);
+                if (!map.isInside(next) || !visited.add(next)) {
+                    continue;
+                }
+                if (map.isWalkable(next) && !occupied.test(next)) {
+                    this.position = next;
+                    return;
+                }
+                queue.add(next);
+            }
+        }
+    }
+
+    public synchronized void setDirection(Direction direction) {
+        this.direction = direction;
+    }
+
+    public synchronized void update(double deltaTime) {
         if (invulnerable) {
             invulnerableTimer -= deltaTime;
-        }
-        if (invulnerableTimer <= 0) {
-            invulnerable = false;
-            invulnerableTimer = 0;
+            if (invulnerableTimer <= 0) {
+                invulnerable = false;
+                invulnerableTimer = 0;
+            }
         }
     }
 

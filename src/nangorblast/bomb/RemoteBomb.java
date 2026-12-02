@@ -5,7 +5,7 @@ import nangorblast.player.Player;
 
 public class RemoteBomb extends Bomb {
 
-    private boolean triggered;
+    private volatile boolean triggered;
 
     public RemoteBomb(Player owner, Position putPosition) {
         super(owner, putPosition);

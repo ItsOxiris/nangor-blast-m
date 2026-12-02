@@ -11,14 +11,14 @@ import java.util.List;
 public class Explosion {
     private static final double DURATION = 0.5;
 
-    private Position position;
-    private int blastRange;
-    private double duration;
-    private Player owner;
-    private boolean active;
-    private boolean destroyReinforced;
-    private int bossDamage;
-    private List<Position> blastArea;
+    private final Position position;
+    private final int blastRange;
+    private volatile double duration;
+    private final Player owner;
+    private volatile boolean active;
+    private final boolean destroyReinforced;
+    private final int bossDamage;
+    private volatile List<Position> blastArea;
     private boolean damageApplied;
 
     public Explosion(Position position, int blastRange, Player owner, boolean destroyReinforced, int bossDamage) {
@@ -61,9 +61,9 @@ public class Explosion {
         return destroyReinforced;
     }
 
-    public void update(double deltaTime) {
+    public synchronized void update(double deltaTime) {
         if (!active) {
-        return;
+            return;
         }
         duration -= deltaTime;
         if (duration <= 0) {
@@ -72,14 +72,14 @@ public class Explosion {
         }
     }
 
-    public List<Position> getBlastArea(GameMap map) {
+    public synchronized List<Position> getBlastArea(GameMap map) {
         if (blastArea == null) {
             blastArea = map.getBlastArea(position, blastRange, destroyReinforced);
         }
         return blastArea;
     }
 
-    public int applyDamage(GameMap map, Player player, List<Enemy> enemies, List<Bomb> bombs) {
+    public synchronized int applyDamage(GameMap map, Player player, List<Enemy> enemies, List<Bomb> bombs) {
         if (damageApplied) {
             return 0;
         }

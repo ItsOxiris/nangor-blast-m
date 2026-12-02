@@ -4,10 +4,10 @@ import nangorblast.common.Position;
 import nangorblast.player.Player;
 
 public abstract class Bomb {
-    private Position position;
-    private Player owner;
-    private int blastRange;
-    private boolean active;
+    private final Position position;
+    private final Player owner;
+    private final int blastRange;
+    private volatile boolean active;
 
     public Bomb(Player owner, Position putPosition) {
         this.owner = owner;
@@ -28,14 +28,13 @@ public abstract class Bomb {
         return 1;
     }
 
-    public Explosion explode() {
-    if (!active) {
-        return null;
-    }
-    owner.releaseActiveBombs();
-    active = false;
-
-    return new Explosion(getPosition(), calculateRange(), getOwner(), canDestroyReinforced(), getBossDamage());
+    public synchronized Explosion explode() {
+        if (!active) {
+            return null;
+        }
+        active = false;
+        owner.releaseActiveBombs();
+        return new Explosion(getPosition(), calculateRange(), getOwner(), canDestroyReinforced(), getBossDamage());
     }
 
     public Position getPosition() {
