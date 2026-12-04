@@ -30,6 +30,7 @@ bin-test/
 build/
 .gradle/
 .DS_Store
+.vscode
 
 # Local reference documents & notes
 /*.pdf
